@@ -69,15 +69,16 @@ def main():
     for name in QA_NAMES:
         if a.hooks_root and (a.hooks_root/name).is_file(): shutil.copy2(a.hooks_root/name,root/'.codex/hooks'/name); hooks.append(name)
         else: missing.append(name)
-    for name in ('scene.py','project_quality_guard.ps1'):
+    for name in ('scene.py','project_quality_guard.ps1','render_budget_guard.ps1','RENDER_BUDGET.md'):
         dest=root/('Scripts' if name.endswith('.py') else '.codex/hooks')/name
         shutil.copy2(HERE/name,dest)
     cmd='powershell.exe -NoProfile -NonInteractive -File "'+(root/'.codex/hooks/project_quality_guard.ps1').as_posix()+'"'
-    conf={'hooks':{event:[{'hooks':[{'type':'command','command':cmd,'timeout':10}]}] for event in ('SessionStart','UserPromptSubmit')}}
+    media_cmd='powershell.exe -NoProfile -NonInteractive -File "'+(root/'.codex/hooks/render_budget_guard.ps1').as_posix()+'"'
+    conf={'hooks':{event:[{'hooks':[{'type':'command','command':cmd,'timeout':10},{'type':'command','command':media_cmd,'timeout':10}]}] for event in ('SessionStart','UserPromptSubmit')}}
     (root/'.codex/hooks.json').write_text(json.dumps(conf,indent=2),encoding='utf-8')
     agents="""# Project rules
 Read ASTRA_PROMPT.md and Reference/REFERENCE_MANIFEST.json before modeling. Use the original packed reference, not an approximation.
-Use editable, named model collections. No unapproved simplification, unrelated scenes, or global changes. Maintain material and palette consistency. Check seams/contact and avoid visibly intersecting, floating or clipped parts. Do not claim a visual match without actual comparison renders. Keep the canonical BLEND; do not export/publish unless asked.
+Use editable, named model collections. No unapproved simplification, unrelated scenes, or global changes. Maintain material and palette consistency. Check seams/contact and avoid visibly intersecting, floating or clipped parts. Use Blender viewport and geometry checks; only render a diagnostic still when a specific visual QA check cannot be resolved otherwise. Read .codex/hooks/RENDER_BUDGET.md and run its preflight before any media rendering. No unsolicited photos, video or frame sequences. Keep the canonical BLEND; do not export/publish unless asked.
 The project quality guard supplies context and verifies the external file at session start and prompt submission. Native Codex may require hook trust. Palette/seam scripts are local QA resources; inspect their dependencies before using, and run relevant checks during modeling. Do not assume these hooks substitute for actual geometry/render QA.
 """
     prompt=f"""# Astra modeling prompt: {a.name}
@@ -88,7 +89,7 @@ Work only inside this project. Open {blend_name} and examine Reference/{source_n
 ## Deliverable
 Build the requested {a.kind} as a believable, detailed, editable Blender model matching the approved reference. Analyze silhouette, scale, proportions, unique features, palette, material response, and construction before modeling. Do not replace distinctive forms with generic boxes or simplify unless explicitly authorized. Unknown sides may be reconstructed consistently, but label assumptions. Use the appropriate topology/material/UV workflow for this type of asset, avoid accidental intersections, gaps, flipped normals and stray geometry. Keep organized meaningful object names. Do not duplicate final projects.
 ## Review
-Render hero, front, side, rear and close-up details to QA, compare with the original side by side, and iterate on discrepancies. Verify joins, geometry, materials, packed image/texture dependencies and clean opening of the final BLEND. State unresolved issues honestly. Do not export, publish, deploy or touch other projects. Save the final model to the single canonical BLEND.
+Inspect model in Blender viewport and compare with the original. Use only a necessary diagnostic still (one per unresolved visual issue) if viewport/geometry checks are insufficient. No unsolicited photos, videos, turntables, contact sheets or frame sequences. Read .codex/hooks/RENDER_BUDGET.md and run the preflight. Verify joins, geometry, materials, packed image/texture dependencies and clean opening of the final BLEND. State unresolved issues honestly. Do not export, publish, deploy or touch other projects. Save the final model to the single canonical BLEND.
 """
     readme=f"""# {a.name}
 Starter only. No model geometry has been created and no AI model has been launched.
