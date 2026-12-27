@@ -29,6 +29,19 @@ def main():
                 r=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(guard)],input='{"hook_event_name":"SessionStart"}',text=True,capture_output=True,check=True)
                 return json.loads(r.stdout)['hookSpecificOutput']['additionalContext']
             assert 'PASS' in check_guard()
+            hooks=project/'.codex/hooks'
+            config=json.loads((project/'.codex/hooks.json').read_text())
+            for event in ('SessionStart','UserPromptSubmit'):
+                commands=[entry['command'] for group in config['hooks'][event] for entry in group['hooks']]
+                assert len(commands)==2 and any('render_budget_guard.ps1' in c for c in commands)
+            assert (hooks/'RENDER_BUDGET.md').is_file()
+            render=['powershell.exe','-NoProfile','-NonInteractive','-File',str(hooks/'render_budget_guard.ps1')]
+            context=subprocess.run(render,input='{"hook_event_name":"SessionStart"}',text=True,capture_output=True,check=True)
+            assert 'no video or frame-sequence' in json.loads(context.stdout)['hookSpecificOutput']['additionalContext'].lower()
+            for artifact,extra,expected_code in [('model',[],0),('video',[],2),('qa-still',['-ViewportInsufficient','-Reason','Inspect a seam'],0),('qa-still',['-ViewportInsufficient','-Reason','Inspect a seam','-Count','2'],2),('video',['-ExplicitlyRequested'],0)]:
+                result=subprocess.run(render+['-Mode','Check','-Artifact',artifact]+extra,capture_output=True,text=True)
+                assert result.returncode==expected_code, result.stdout+result.stderr
+            assert 'No unsolicited photos' in (project/'ASTRA_PROMPT.md').read_text()
             f.write_bytes(b'bad'); assert 'FAILED' in check_guard();f.write_bytes(data)
             blend=project/m['blend']; before=hashlib.sha256(blend.read_bytes()).hexdigest()
             failed=subprocess.run(args+['--sha256',expected],capture_output=True,text=True)
