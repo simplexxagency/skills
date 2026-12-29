@@ -7,9 +7,9 @@ description: Upload a verified dual-marketplace 3D asset package to CGTrader, co
 
 ## Entry gate
 
-- Use the verified `fab-template` shared package and CGTrader-specific handoff. Do not create or modify the actual model or regenerate media in the uploader. Read the QA evidence and `CGTrader_Listing.md`. If files are missing or stale, return to the preparation skill.
+- Use the verified `fab-template` shared package and CGTrader-specific handoff. Do not create or modify the actual model or regenerate media in the uploader. Read the QA evidence and `CGTrader_Listing.md`. Check the separate CGTrader Quality Standard derivative per ../fab-template/references/cgtrader-standard.md. Treat Verification and publishing Score independently. Do not upload a Standard replacement if geometry, UV, materials or animation gate failed; preserve existing formats and exact listing ID. If files are missing or stale, return to the preparation skill.
 - Verify the signed-in authorized seller and exact asset/listing ID in the normal browser. Search existing models and drafts before creating anything. Do not open unrelated tabs, extract cookies/credentials, bypass authentication, or make duplicate listings.
-- Use a verified approved YouTube link for a complete multi-asset environment; invoke the sibling YouTube skill if upload is authorized and still needed. In the established seller workflow full multi-asset environments are priced at least USD 49.99; individual assets use the owner's stated price, or a clearly identified recommendation. Fab price is independent.
+- Use a verified approved YouTube link for a complete multi-asset environment; invoke the sibling YouTube skill if upload is authorized and still needed. Apply the seller-approved minimum for multi-asset environments; individual assets use the owner's stated price, or a clearly identified recommendation. Fab price is independent.
 - New listing: private draft only. Existing published listing: edit the identified record; confirm Save would update the live listing and leave the final Save to the owner unless specifically authorized. Never Publish, Submit, make unrelated edits, or change existing prices without the owner's permission.
 
 ## Upload and complete
@@ -33,3 +33,8 @@ Use the connected authorized desktop/browser or supported connector if available
 - https://help.cgtrader.com/hc/en-us/articles/360015139237-How-to-publish-3D-models
 - https://help.cgtrader.com/hc/en-us/articles/360015144717-How-to-increase-my-search-ranking
 - https://www.cgtrader.com/pages/how-trending-models-work
+
+
+## Shared preparation boundary
+
+The shared template also prepares separate Fab and RenderHub handoffs. Do not use RenderHub packaging, tags, licenses, or media limits to change the CGTrader queue or score targets.
